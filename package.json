@@ -1,0 +1,43 @@
+{
+  "name": "cardwright",
+  "version": "0.6.0",
+  "description": "Open source ID card designer with data merge, barcodes and an experimental cardPresso importer",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node test/run.mjs",
+    "desktop": "npm run build && electron .",
+    "package": "npm run build && node desktop/package.mjs",
+    "release": "sh desktop/release.sh",
+    "test:desktop": "xvfb-run -a node test/desktop.mjs"
+  },
+  "dependencies": {
+    "koffi": "^3.6.0",
+    "ldapts": "^9.3.11",
+    "mysql2": "^3.27.0",
+    "pg": "^8.23.1",
+    "tedious": "^20.6.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@jitl/quickjs-singlefile-browser-release-sync": "^0.32.0",
+    "buffer": "^6.0.3",
+    "bwip-js": "^4.11.4",
+    "cfb": "^1.2.2",
+    "electron": "^45.8.3",
+    "esbuild": "^0.28.2",
+    "events": "^3.3.0",
+    "fflate": "^0.8.4",
+    "mdb-reader": "^4.0.0",
+    "picojs": "^1.0.0",
+    "playwright-core": "^1.66.1",
+    "quickjs-emscripten-core": "^0.32.0",
+    "sql.js": "^1.17.0",
+    "stream-browserify": "^3.0.0"
+  },
+  "main": "desktop/main.cjs",
+  "productName": "Cardwright",
+  "author": "Cardwright contributors"
+}

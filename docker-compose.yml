@@ -1,0 +1,6 @@
+services:
+  cardwright:
+    image: nginx:alpine
+    ports: ["8088:80"]
+    volumes: ["./dist/cardwright.html:/usr/share/nginx/html/index.html:ro"]
+    restart: unless-stopped

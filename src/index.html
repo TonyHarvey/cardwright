@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardwright</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="mFile" class="ink" aria-haspopup="menu">File</button>
+    <button id="mTools" class="ink" aria-haspopup="menu">Tools</button>
+    <button id="mHelp" class="ink">Help</button>
+    <input id="docName" aria-label="Design name" spellcheck="false">
+    <span class="grow"></span>
+    <button id="bUndo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+    <button id="bRedo" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+    <div id="sides" class="seg" role="group" aria-label="Card side"></div>
+    <div id="nav" class="nav"></div>
+    <button id="bUpdate" class="box" hidden></button>
+    <button id="who" class="box" hidden title="Signed-in user"></button>
+    <button id="bPrint" class="go">Print</button>
+  </header>
+  <nav id="tools" aria-label="Add to card"></nav>
+  <main id="stage"><canvas id="cv" tabindex="0" aria-label="Card design. Use the Layers tab to select objects by name."></canvas>
+    <div id="quick" role="toolbar" aria-label="Selected object" hidden></div>
+    <div id="zoom" class="seg"></div>
+    <p id="hint"></p>
+  </main>
+  <aside id="side">
+    <div id="tabs" class="tabs" role="tablist"></div>
+    <div id="panel"></div>
+    <div id="dock" hidden></div>
+  </aside>
+  <section id="records" aria-label="Records">
+    <div class="bar"><button id="bRecords" aria-expanded="false"></button><span class="grow"></span><span id="recTools"></span></div>
+    <div id="grid"></div>
+  </section>
+</div>
+<div id="menu" role="menu" hidden></div>
+<dialog id="dlg"></dialog>
+<datalist id="swatches"></datalist>
+<div id="toast" role="status"></div>
+<div id="printArea"></div>
+<input type="file" id="file" hidden>
+<script>/*JS*/</script>
+</body>
+</html>

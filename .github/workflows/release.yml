@@ -1,0 +1,40 @@
+# Tests every push to main, and publishes a release when package.json has a version that is not out yet.
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y nsis xvfb fonts-liberation
+      - name: Test
+        run: |
+          npm run build
+          CHROMIUM=$(command -v google-chrome) node test/run.mjs
+          xvfb-run -a node test/update.mjs
+      - name: Is this version already out?
+        id: v
+        run: |
+          V=$(node -p "require('./package.json').version"); echo "v=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "new=no" >> "$GITHUB_OUTPUT"; else echo "new=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Build and publish
+        if: steps.v.outputs.new == 'yes'
+        run: |
+          sh desktop/release.sh
+          # Uploaded as a draft and then shown, so nobody is offered a half-finished release.
+          gh release create "v${{ steps.v.outputs.v }}" release/publish/* --draft --target "$GITHUB_SHA" --title "Cardwright ${{ steps.v.outputs.v }}" --notes-file release/notes.md
+          gh release edit "v${{ steps.v.outputs.v }}" --draft=false --latest
