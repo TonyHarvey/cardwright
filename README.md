@@ -4,6 +4,21 @@ An open source ID card designer. Design a card, merge it with your records, and 
 
 It runs as a desktop app on Windows and Linux, or as one HTML file in any current browser.
 
+**[Download the latest version](https://github.com/TonyHarvey/cardwright/releases/latest)**
+
+![The Cardwright designer, showing the front and back of a staff pass side by side, with records below and object settings on the right](docs/designer.png)
+
+## A quick look
+
+| | |
+|---|---|
+| ![Choosing a starting design](docs/start.png) | ![The print window, with ticked records and a warning about missing photos](docs/print.png) |
+| **Start from a blank card or a sample.** Your own templates, and ID-ALL's, open from File, Templates. | **Print the cards you ticked.** Problems such as a missing photo are listed before anything prints. |
+| ![The clip art window](docs/clipart.png) | ![The backdrop window with a ready-made background](docs/backdrop.png) |
+| **Clip art** in any colour. | **Backgrounds** in your own two colours, including fine-line security patterns. |
+
+The people and organisations in these pictures are made up.
+
 ## Run it
 
 | | |
