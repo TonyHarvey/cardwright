@@ -1,5 +1,13 @@
 # Changes
 
+## 0.7.0
+
+- A print counter that carries on from one print run to the next.
+- "Show as" for a field: capitals, whole numbers, decimals, dates.
+- Clip art: phone, email, address and 21 other line drawings, in any colour.
+- Six ready-made backgrounds in the Backdrop tool.
+- Card settings can mark where the magnetic stripe or chip sits, so you keep printing clear of it.
+
 ## 0.6.2
 
 - The tick boxes in the records list now line up with the record numbers.

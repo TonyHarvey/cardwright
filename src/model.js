@@ -9,6 +9,10 @@ export const FORMATS = {
 export const uid = () => Math.random().toString(36).slice(2, 10);
 export const PT = 25.4 / 72;
 
+// The number {counter} shows while designing. A print run gives each card its own.
+let counterNext = 1;
+export const setCounter = n => { counterNext = n; };
+
 // Set by script.js. Returns the record with any scripted fields added.
 let compute = (doc, row) => row;
 export const setCompute = f => { compute = f; };
@@ -32,6 +36,9 @@ export function newDoc() {
     layouts: [newLayout('Layout 1')], // a record uses the first layout whose "match" equals its layoutField value
     layoutField: '', script: '', // see script.js
     encode: { kind: 'none', value: '', block: 4, hex: false },
+    counter: 1, // the next number {counter} prints; it moves on after each print run
+    cardType: 'plain', // plain, mag, chip or both: shows the areas to keep clear
+
     data: { columns: [], rows: [] },
     mag: ['', '', ''],
     assets: {}, // id -> { name, url } where url is a data: URL
@@ -85,6 +92,7 @@ const FILTERS = {
   default: (v, d) => v.trim() || d || '', replace: (v, a) => { const [x, y = ''] = (a || '').split(':'); return x ? v.replaceAll(x, y) : v; },
   if: (v, a) => { const [x, y = '', z = ''] = (a || '').split(':'); return v.trim().toLowerCase() === x.trim().toLowerCase() ? y : z; },
   mod10: v => { const d = v.replace(/\D/g, ''); let s = 0; [...d].reverse().forEach((c, i) => { let n = +c; if (i % 2 === 0) { n *= 2; if (n > 9) n -= 9; } s += n; }); return v + ((10 - (s % 10)) % 10); },
+  num: (v, d) => { const n = parseFloat(String(v).replace(/[^\d.-]/g, '')), k = Math.max(0, Math.min(6, +d || 0)); return Number.isFinite(n) ? n.toLocaleString('en-GB', { minimumFractionDigits: k, maximumFractionDigits: k }) : v; },
   pad: (v, n) => v.padStart(+n || 0, '0'), date: (v, f) => formatDate(v, f || 'DD/MM/YYYY'),
 };
 // "{First name} {Surname|upper}", "{#|pad:6}" is the record number, "{today|date:DD/MM/YY}" the date.
@@ -95,6 +103,7 @@ export function merge(tpl, row, index = 0, missing) {
     if (row && Object.hasOwn(row, key)) v = row[key];
     else if (row) { const k = Object.keys(row).find(c => c.toLowerCase() === key.toLowerCase()); if (k !== undefined) v = row[k]; }
     if (v === undefined && key === '#') v = index + 1;
+    if (v === undefined && key === 'counter') v = counterNext;
     if (v === undefined && key === 'today') { const t = new Date(); v = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; }
     if (v === undefined && key === 'time') { const t = new Date(); v = `${pad(t.getHours())}:${pad(t.getMinutes())}`; }
     if (v === undefined) { missing?.add(key); return row ? '' : all; }

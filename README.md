@@ -9,7 +9,7 @@ It runs as a desktop app on Windows and Linux, or as one HTML file in any curren
 | | |
 |---|---|
 | **Windows** | Run `Cardwright-Setup.exe`. It needs no administrator rights. It is not code-signed, so SmartScreen warns the first time. |
-| **Debian, Ubuntu, Mint** | `sudo apt install ./cardwright_0.6.2_amd64.deb` |
+| **Debian, Ubuntu, Mint** | `sudo apt install ./cardwright_0.7.0_amd64.deb` |
 | **Any computer** | Open `cardwright.html` in Chrome or Edge. Firefox works, but has no installed-font list. |
 | **Your own server** | `docker compose up -d`, then put it behind HTTPS. Browsers only allow camera access over HTTPS. |
 
@@ -57,6 +57,8 @@ Write a field as `{Surname}`. Filters are added with `|`:
 | `{Surname\|upper}`, `lower`, `title`, `trim` | Change case or spacing |
 | `{Issued\|date:D MMMM YYYY}` | 2 November 2026 |
 | `{#\|pad:6}` | Record number, 000001 |
+| `{counter\|pad:6}` | A number that carries on between print runs |
+| `{Price\|num:2}` | 1,234.50 |
 | `{today}`, `{time}` | When the card is printed |
 | `{ID\|last:6}`, `first:3` | Part of a value |
 | `{ID\|mod10}` | Adds a Luhn check digit |
