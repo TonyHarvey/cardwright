@@ -9,7 +9,7 @@ It runs as a desktop app on Windows and Linux, or as one HTML file in any curren
 | | |
 |---|---|
 | **Windows** | Run `Cardwright-Setup.exe`. It needs no administrator rights. It is not code-signed, so SmartScreen warns the first time. |
-| **Debian, Ubuntu, Mint** | `sudo apt install ./cardwright_0.6.1_amd64.deb` |
+| **Debian, Ubuntu, Mint** | `sudo apt install ./cardwright_0.6.2_amd64.deb` |
 | **Any computer** | Open `cardwright.html` in Chrome or Edge. Firefox works, but has no installed-font list. |
 | **Your own server** | `docker compose up -d`, then put it behind HTTPS. Browsers only allow camera access over HTTPS. |
 

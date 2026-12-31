@@ -1,5 +1,9 @@
 # Changes
 
+## 0.6.2
+
+- The tick boxes in the records list now line up with the record numbers.
+
 ## 0.6.1
 
 - Tick records in the list to choose which cards to print.
