@@ -1,5 +1,15 @@
 # Changes
 
+## 0.6.1
+
+- Tick records in the list to choose which cards to print.
+- A backup is kept each time you save over a design.
+- Right-click a picture to use it as the card background, or anything to fit it to the card.
+- Insert today's date, the time or a card number from the text panel.
+- Try the records panel with sample people.
+- Ctrl+Home, End, PgUp and PgDn change the stacking order.
+- Windows: Cardwright no longer starts with administrator rights after installing.
+
 ## 0.6.0
 
 - Cardwright now updates itself.

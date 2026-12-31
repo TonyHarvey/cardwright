@@ -1,6 +1,6 @@
 {
   "name": "cardwright",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Open source ID card designer with data merge, barcodes and an experimental cardPresso importer",
   "license": "MIT",
   "private": true,

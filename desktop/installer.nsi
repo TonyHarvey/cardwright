@@ -17,7 +17,11 @@ VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "MIT licence"
 !define MUI_ICON "icon.ico"
 !define UN "Software\Microsoft\Windows\CurrentVersion\Uninstall\Cardwright"
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Cardwright.exe"
+; Started through Explorer, so that Cardwright never inherits administrator rights from the installer.
+; A copy running as administrator cannot take files dragged in from other windows.
+!define MUI_FINISHPAGE_RUN
+!define MUI_FINISHPAGE_RUN_TEXT "Open Cardwright"
+!define MUI_FINISHPAGE_RUN_FUNCTION Launch
 !insertmacro MUI_PAGE_LICENSE "..\LICENSE"
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -25,6 +29,9 @@ VIAddVersionKey "LegalCopyright" "MIT licence"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
+Function Launch
+  Exec '"$WINDIR\explorer.exe" "$INSTDIR\Cardwright.exe"'
+FunctionEnd
 Section
   ; Unpack beside the old version first, then swap. A failure while unpacking leaves the old version working.
   RMDir /r "$INSTDIR\.new"
@@ -108,7 +115,7 @@ Section
   ClearErrors
   ${GetOptions} $0 "/RUN" $1
   ${IfNot} ${Errors}
-    Exec '"$INSTDIR\Cardwright.exe"'
+    Call Launch
   ${EndIf}
 SectionEnd
 Section "Uninstall"

@@ -75,9 +75,19 @@ handle('openRecent', f => { if (!store.read('recent.json', []).includes(f)) thro
 handle('saveFile', async (f, name, bytes) => {
   if (!f || !known.has(f) || !/\.cardw$/i.test(f)) { const r = await dialog.showSaveDialog(win, { defaultPath: path.join(f && known.has(f) ? path.dirname(f) : app.getPath('documents'), path.basename(name)), filters: [{ name: 'Cardwright design', extensions: ['cardw'] }] }); if (r.canceled) return null; f = /\.cardw$/i.test(r.filePath) ? r.filePath : r.filePath + '.cardw'; }
   // Write beside the file and swap it in, so a failure part-way never damages the saved design.
+  backup(f);
   const t = `${f}.saving`; try { fs.writeFileSync(t, bytes); fs.renameSync(t, f); } catch (e) { try { fs.unlinkSync(t); } catch { /* nothing to tidy */ } throw new Error(e.code === 'EACCES' || e.code === 'EPERM' ? 'You do not have permission to save there. Use Save as and choose another folder.' : e.message); }
   remember(f); return f;
 });
+// Keeps the version being replaced, at most one every ten minutes, and the newest ten of each design.
+function backup(f) {
+  try {
+    if (!fs.existsSync(f)) return; const dir = path.join(app.getPath('documents'), 'Cardwright Backups'), name = path.basename(f, '.cardw'), mine = () => fs.readdirSync(dir).filter(n => n.startsWith(`${name} (`) && n.endsWith(').cardw')).sort(); fs.mkdirSync(dir, { recursive: true });
+    const old = mine(), last = old.length && fs.statSync(path.join(dir, old.at(-1))).mtimeMs; if (Date.now() - last < 600000) return;
+    const d = new Date(), p = n => String(n).padStart(2, '0'); fs.copyFileSync(f, path.join(dir, `${name} (${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}).cardw`));
+    for (const n of mine().slice(0, -10)) fs.rmSync(path.join(dir, n));
+  } catch { /* a backup must never stop a save */ }
+}
 handle('print', ({ w, h, device, silent, duplex }) => {
   store.need();
   if (process.env.CARDWRIGHT_PRINT_DIR) return win.webContents.printToPDF({ preferCSSPageSize: true, printBackground: true }).then(b => fs.writeFileSync(path.join(process.env.CARDWRIGHT_PRINT_DIR, `print-${Date.now()}.pdf`), b)); // send jobs to PDF files instead of a printer
