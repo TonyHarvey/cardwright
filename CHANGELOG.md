@@ -1,5 +1,11 @@
 # Changes
 
+## 0.7.1
+
+- All the tools on the left fit on small screens.
+- Auto-print and the print server move the print counter on too.
+- Turning Two-sided off re-centres the card.
+
 ## 0.7.0
 
 - A print counter that carries on from one print run to the next.

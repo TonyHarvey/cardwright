@@ -88,7 +88,7 @@ export function installTools(app) {
     const seen = new Set(doc().data.rows.map(r => String(r[v.key]))), w = (watch = { count: 0, timer: 0 }); let on = false;
     const tick = async () => {
       if (on || watch !== w) return; on = true;
-      try { const t = await app.source(), fresh = t.rows.filter(r => String(r[v.key] ?? '') !== '' && !seen.has(String(r[v.key]))); if (watch !== w) return; if (fresh.length) { const at = doc().data.rows.length; doc().data = { columns: doc().data.columns, rows: [...doc().data.rows, ...fresh] }; fresh.forEach(r => seen.add(String(r[v.key]))); await printCards(app.printDoc(), fresh.map((row, i) => ({ row, index: at + i })), { layout: 'card', sides: app.sides(), dpi: 300, device: v.device, silent: true }); w.count += fresh.length; commit(); refresh(); log('Auto-printed', fresh.map((r, i) => nameOf(r, at + i)).join('; ')); } app.status(`Auto-print on, ${w.count} printed`); }
+      try { const t = await app.source(), fresh = t.rows.filter(r => String(r[v.key] ?? '') !== '' && !seen.has(String(r[v.key]))); if (watch !== w) return; if (fresh.length) { const at = doc().data.rows.length; doc().data = { columns: doc().data.columns, rows: [...doc().data.rows, ...fresh] }; fresh.forEach(r => seen.add(String(r[v.key]))); const [nj, moveOn] = numbered(fresh.map((row, i) => ({ row, index: at + i }))); await printCards(app.printDoc(), nj, { layout: 'card', sides: app.sides(), dpi: 300, device: v.device, silent: true }); moveOn(); w.count += fresh.length; commit(); refresh(); log('Auto-printed', fresh.map((r, i) => nameOf(r, at + i)).join('; ')); } app.status(`Auto-print on, ${w.count} printed`); }
       catch (e) { app.status(`Auto-print: ${said(e)}`); } finally { on = false; }
     };
     w.timer = setInterval(tick, v.every * 1000); w.tick = tick; app.status('Auto-print on'); toast('Auto-print is on. Keep Cardwright open.');
@@ -101,12 +101,14 @@ export function installTools(app) {
     const act = async (w, a) => { try { c = await D.server(w, a); jobDevice = c.device; app.close(); setTimeout(serverDialog); } catch (e) { prob.textContent = said(e); } };
     await dialog('Print server', [h('p', {}, c.on ? 'Running. Other software can now send records to be printed with the design that is open here.' : 'Lets other software send records to be printed with the design that is open here.'), field('Port', port), field('Printer', dev), h('label', { className: 'chk' }, lan, 'Allow other computers on the network'), h('p', { className: 'dim' }, 'Traffic is not encrypted, so only allow this on a network you trust.'), h('h3', {}, 'Example'), h('pre', {}, `curl http://localhost:${c.port}/print \\\n  -H "Authorization: Bearer ${c.token}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"records":[{"First name":"Amira"}],"output":"print"}'`), h('p', { className: 'dim' }, 'output can be print, pdf or png. Send photos as data: addresses.'), prob], [h('button', { className: 'box', onclick: () => act('key') }, 'New access key'), c.on ? h('button', { className: 'go', onclick: () => act('stop') }, 'Stop') : h('button', { className: 'go', onclick: () => act('start', { port: +port.value, lan: lan.checked, device: dev.value }) }, 'Start')], 'Close');
   }
+  // Gives each card the next counter number, and returns what to call once they have printed.
+  const numbered = js => { if (!JSON.stringify(doc().layouts).includes('{counter')) return [js, () => {}]; const c = doc().counter || 1; return [js.map((j, i) => ({ ...j, row: { ...j.row, counter: c + i } })), () => { doc().counter = c + js.length; commit(); refresh(); }]; };
   let jobDevice = '';
   D?.onJob(async job => {
     const d = app.printDoc(true), base = { layout: 'card', sides: app.sides(), dpi: 300 }; if (job.status) return { bytes: new TextEncoder().encode(JSON.stringify({ design: d.name, fields: d.data.columns })), mime: 'application/json' };
     const jobs = job.records.flatMap((row, index) => Array.from({ length: job.copies }, () => ({ row, index }))); log(`Print server ${job.output}`, job.records.map(nameOf).join('; '));
     if (job.output === 'pdf') return { bytes: await makePdf(d, jobs, base), mime: 'application/pdf' }; if (job.output === 'png') return makePngs(d, jobs, base);
-    await printCards(d, jobs, { ...base, device: jobDevice, silent: true }); return { printed: jobs.length };
+    const [nj, moveOn] = numbered(jobs); await printCards(d, nj, { ...base, device: jobDevice, silent: true }); moveOn(); return { printed: jobs.length };
   });
 
   // ---------- Users ----------
